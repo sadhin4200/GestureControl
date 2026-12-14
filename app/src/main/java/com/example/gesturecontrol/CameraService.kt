@@ -235,28 +235,32 @@ class CameraService : LifecycleService() {
             detector.onNoHand()
             return
         }
+        // Customize করা sensitivity লাইভ প্রয়োগ হয়
+        val sensitivity = GestureSettings.sensitivity(this)
+        detector.fingerHoldMs = sensitivity.fingerHoldMs
+        detector.thumbHoldMs = sensitivity.thumbHoldMs
+        detector.cooldownMs = sensitivity.cooldownMs
+
         val gesture = detector.onLandmarks(hands[0], SystemClock.uptimeMillis()) ?: return
         val accessibility = GestureAccessibilityService.instance
-        when (gesture) {
-            HandGesture.SCROLL_UP -> {
-                accessibility?.swipeUp()
-                announce("☝️ স্ক্রল আপ · পরের ভিডিও")
+        val icon = when (gesture) {
+            HandGesture.SCROLL_UP -> "☝️"
+            HandGesture.SCROLL_DOWN -> "✌️"
+            HandGesture.THUMBS_UP -> "👍"
+            HandGesture.FIST -> "✊"
+            HandGesture.PALM_HOLD -> "✋"
+        }
+        // ব্যবহারকারীর বেছে নেওয়া action অনুযায়ী কাজ
+        when (val action = GestureSettings.actionFor(this, gesture)) {
+            GestureAction.SCROLL_UP -> { accessibility?.swipeUp(); announce("$icon ${action.label}") }
+            GestureAction.SCROLL_DOWN -> { accessibility?.swipeDown(); announce("$icon ${action.label}") }
+            GestureAction.LIKE -> { accessibility?.doubleTapCenter(); announce("$icon ${action.label}") }
+            GestureAction.PAUSE_PLAY -> { accessibility?.tapCenter(); announce("$icon ${action.label}") }
+            GestureAction.MODE_TOGGLE -> {
+                val on = detector.toggleMode()
+                announce("$icon জেসচার মোড ${if (on) "চালু" else "বন্ধ"}")
             }
-            HandGesture.SCROLL_DOWN -> {
-                accessibility?.swipeDown()
-                announce("✌️ স্ক্রল ডাউন · আগের ভিডিও")
-            }
-            HandGesture.THUMBS_UP -> {
-                accessibility?.doubleTapCenter()
-                announce("👍 লাইক")
-            }
-            HandGesture.FIST -> {
-                accessibility?.tapCenter()
-                announce("✊ পজ / প্লে")
-            }
-            HandGesture.PALM_HOLD -> {
-                announce(if (detector.gestureModeEnabled) "✋ জেসচার মোড চালু" else "✋ জেসচার মোড বন্ধ")
-            }
+            GestureAction.NONE -> announce("$icon বন্ধ রাখা আছে")
         }
         if (accessibility == null && gesture != HandGesture.PALM_HOLD) {
             statusText = "Accessibility সার্ভিস চালু নেই — সেটিংস থেকে চালু করুন"

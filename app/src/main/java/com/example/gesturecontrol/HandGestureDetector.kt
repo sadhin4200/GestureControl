@@ -18,6 +18,16 @@ class HandGestureDetector {
     var gestureModeEnabled = true
         private set
 
+    // Sensitivity settings থেকে আসে (customize করা যায়)
+    var fingerHoldMs = 100L
+    var thumbHoldMs = 120L
+    var cooldownMs = 400L
+
+    fun toggleMode(): Boolean {
+        gestureModeEnabled = !gestureModeEnabled
+        return gestureModeEnabled
+    }
+
     private var lastActionAt = 0L
     private var palmStillSince = 0L
     private var lastCenterY = -1f
@@ -51,14 +61,13 @@ class HandGestureDetector {
         val movement = if (lastCenterY < 0f) 0f else abs(centerY - lastCenterY)
         lastCenterY = centerY
 
-        val inCooldown = now - lastActionAt < COOLDOWN_MS
+        val inCooldown = now - lastActionAt < cooldownMs
 
         // ✋ খোলা তালু স্থির ধরলে মোড টগল (মোড বন্ধ থাকলেও কাজ করে)
         if (count == 4 && movement < PALM_STILL_DELTA) {
             if (palmStillSince == 0L) palmStillSince = now
             if (!inCooldown && now - palmStillSince >= PALM_HOLD_MS) {
                 palmStillSince = 0L
-                gestureModeEnabled = !gestureModeEnabled
                 lastActionAt = now
                 return HandGesture.PALM_HOLD
             }
@@ -84,9 +93,9 @@ class HandGestureDetector {
         val held = now - poseSince
         val gesture = when (key) {
             POSE_FIST -> HandGesture.FIST
-            POSE_THUMB -> if (held >= THUMB_HOLD_MS) HandGesture.THUMBS_UP else null
-            POSE_ONE -> if (held >= FINGER_HOLD_MS) HandGesture.SCROLL_UP else null
-            POSE_TWO -> if (held >= FINGER_HOLD_MS) HandGesture.SCROLL_DOWN else null
+            POSE_THUMB -> if (held >= thumbHoldMs) HandGesture.THUMBS_UP else null
+            POSE_ONE -> if (held >= fingerHoldMs) HandGesture.SCROLL_UP else null
+            POSE_TWO -> if (held >= fingerHoldMs) HandGesture.SCROLL_DOWN else null
             else -> null
         }
         if (gesture != null) lastActionAt = now
@@ -107,9 +116,6 @@ class HandGestureDetector {
         const val POSE_THUMB = 3
         const val POSE_FIST = 4
 
-        const val COOLDOWN_MS = 550L      // দুই ইশারার মাঝের বিরতি
-        const val FINGER_HOLD_MS = 150L   // ১/২ আঙুল এতক্ষণ ধরে রাখতে হবে
-        const val THUMB_HOLD_MS = 180L
         const val PALM_HOLD_MS = 650L
         const val PALM_STILL_DELTA = 0.012f
     }

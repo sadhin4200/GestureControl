@@ -56,6 +56,8 @@ class MainActivity : Activity() {
     private lateinit var statGestures: TextView
     private lateinit var statSession: TextView
     private lateinit var statMode: TextView
+    private lateinit var sensitivityButton: Button
+    private val actionLabels = mutableMapOf<HandGesture, TextView>()
     private var pulse: ObjectAnimator? = null
 
     private class SetupRow(val badge: TextView, val action: Button)
@@ -223,14 +225,31 @@ class MainActivity : Activity() {
         }
         root.addView(setup, lp(14))
 
-        // ইশারার তালিকা (নতুন নিয়ম)
+        // Customize: প্রতিটা ইশারায় ট্যাপ করলে action বদলে যায়
         val gestures = card()
-        gestures.addView(label("Gesture Guide", 16f, TEXT, true))
-        gestures.addView(gestureRow("☝️", "১ আঙুল দেখান", "স্ক্রল আপ · পরের ভিডিও"), lp(12))
-        gestures.addView(gestureRow("✌️", "২ আঙুল দেখান", "স্ক্রল ডাউন · আগের ভিডিও"), lp(12))
-        gestures.addView(gestureRow("👍", "থাম্বস আপ", "লাইক (ডাবল-ট্যাপ)"), lp(12))
-        gestures.addView(gestureRow("✊", "মুঠো করুন", "পজ / প্লে"), lp(12))
-        gestures.addView(gestureRow("✋", "তালু স্থির ধরুন", "জেসচার মোড চালু/বন্ধ"), lp(12))
+        gestures.addView(label("Gesture Customize", 16f, TEXT, true))
+        gestures.addView(label("কোনো ইশারায় ট্যাপ করুন — তার কাজ বদলে যাবে। সেটিংস সেভ হয়ে থাকে।", 12.5f, MUTED), lp(4))
+        gestures.addView(customizeRow("☝️", "১ আঙুল", HandGesture.SCROLL_UP), lp(12))
+        gestures.addView(customizeRow("✌️", "২ আঙুল", HandGesture.SCROLL_DOWN), lp(12))
+        gestures.addView(customizeRow("👍", "থাম্বস আপ", HandGesture.THUMBS_UP), lp(12))
+        gestures.addView(customizeRow("✊", "মুঠো", HandGesture.FIST), lp(12))
+        gestures.addView(customizeRow("✋", "তালু স্থির", HandGesture.PALM_HOLD), lp(12))
+
+        sensitivityButton = pillButton("", 0x33FFFFFF.toInt(), TEXT, 46)
+        sensitivityButton.setOnClickListener {
+            val next = GestureSettings.cycleSensitivity(this)
+            refreshCustomize()
+            toast("Sensitivity: ${next.label}")
+        }
+        gestures.addView(sensitivityButton, lp(16))
+
+        val resetButton = pillButton("↺  Default সেটিংসে ফিরুন", 0x1AFFFFFF.toInt(), MUTED, 42)
+        resetButton.setOnClickListener {
+            GestureSettings.reset(this)
+            refreshCustomize()
+            toast("Default সেটিংস ফিরে এসেছে")
+        }
+        gestures.addView(resetButton, lp(10))
         root.addView(gestures, lp(14))
 
         root.addView(
@@ -241,6 +260,7 @@ class MainActivity : Activity() {
             ), lp(16)
         )
 
+        refreshCustomize()
         return ScrollView(this).apply {
             background = aurora()
             isFillViewport = true
@@ -262,6 +282,29 @@ class MainActivity : Activity() {
         if (parent.childCount > 0) params.leftMargin = dp(10)
         parent.addView(box, params)
         return valueView
+    }
+
+    private fun customizeRow(icon: String, title: String, gesture: HandGesture): View {
+        val row = gestureRow(icon, title, "")
+        val subtitle = (row as LinearLayout).getChildAt(1) as LinearLayout
+        val actionView = subtitle.getChildAt(1) as TextView
+        actionLabels[gesture] = actionView
+        row.isClickable = true
+        row.setOnClickListener {
+            val next = GestureSettings.cycleAction(this, gesture)
+            refreshCustomize()
+            toast("$title → ${next.label}")
+        }
+        return row
+    }
+
+    private fun refreshCustomize() {
+        for ((gesture, view) in actionLabels) {
+            view.text = "${GestureSettings.actionFor(this, gesture).label}  ›"
+        }
+        if (::sensitivityButton.isInitialized) {
+            sensitivityButton.text = "⚡ Sensitivity: ${GestureSettings.sensitivity(this).label}  ›"
+        }
     }
 
     private fun addSetupRow(parent: LinearLayout, title: String, actionText: String, onClick: () -> Unit): SetupRow {
