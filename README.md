@@ -40,3 +40,11 @@
 > হ্যান্ড মডেল (`hand_landmarker.task`) repo-তে রাখা হয়নি; GitHub Actions বিল্ডের সময়
 > নিজে ডাউনলোড করে নেয়। Android Studio-তে বানাতে চাইলে মডেল ফাইলটা
 > `app/src/main/assets/`-এ রাখতে হবে (JDK 17, Gradle 8.7)।
+
+## 👨‍💻 About the Builder
+
+**Sadhin** — একজন builder। মাথায় আইডিয়া এলে সেটাকে বাস্তব অ্যাপে রূপ দিতে ভালোবাসেন।
+Gesture Control বানানো হয়েছে যাতে ফোন না ছুঁয়েই, শুধু হাতের ইশারায় Reels দেখা যায়।
+ছোট ছোট সমস্যার সহজ, সুন্দর আর দ্রুত সমাধান বানানোই তাঁর কাজ।
+
+GitHub: [@sadhin4200](https://github.com/sadhin4200)

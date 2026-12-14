@@ -252,6 +252,21 @@ class MainActivity : Activity() {
         gestures.addView(resetButton, lp(10))
         root.addView(gestures, lp(14))
 
+        // About the builder
+        val about = card()
+        about.addView(label("👨‍💻  About the Builder", 16f, TEXT, true))
+        about.addView(label("Sadhin", 22f, TEXT, true), lp(10))
+        about.addView(
+            label(
+                "আমি Sadhin — একজন builder। মাথায় আইডিয়া এলে সেটাকে বাস্তব অ্যাপে রূপ দিতে ভালোবাসি। " +
+                    "Gesture Control বানিয়েছি যাতে ফোন না ছুঁয়েই, শুধু হাতের ইশারায় Reels দেখা যায়। " +
+                    "ছোট ছোট সমস্যার সহজ, সুন্দর আর দ্রুত সমাধান বানানোই আমার কাজ।",
+                13.5f, MUTED
+            ), lp(6)
+        )
+        about.addView(label("GitHub · github.com/sadhin4200", 12.5f, ACCENT, true), lp(10))
+        root.addView(about, lp(14))
+
         root.addView(
             label(
                 "টিপস: ফোনটা একটু দূরে রেখে ক্যামেরার দিকে হাত দেখান। ইশারাটা আধ সেকেন্ড ধরে রাখুন। " +
