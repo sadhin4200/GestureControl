@@ -38,13 +38,11 @@ dependencies {
     implementation("com.google.mediapipe:tasks-vision:0.10.14")
 }
 
-// App logo is stored as base64 text (brand/logo.png.b64) and decoded before building.
-tasks.register("decodeLogo") {
-    doLast {
-        val src = file("../brand/logo.png.b64")
-        val dst = file("src/main/res/drawable-nodpi/logo.png")
-        dst.parentFile.mkdirs()
-        dst.writeBytes(java.util.Base64.getMimeDecoder().decode(src.readText()))
-    }
+// App logo is stored as base64 text (brand/logo.png.b64); decode it at
+// configuration time so the resource exists before AAPT runs.
+val logoB64 = file("../brand/logo.png.b64")
+if (logoB64.exists()) {
+    val logoPng = file("src/main/res/drawable-nodpi/logo.png")
+    logoPng.parentFile.mkdirs()
+    logoPng.writeBytes(java.util.Base64.getMimeDecoder().decode(logoB64.readText()))
 }
-tasks.named("preBuild") { dependsOn("decodeLogo") }
