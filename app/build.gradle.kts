@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.gesturecontrol"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.2"
+        versionCode = 5
+        versionName = "2.3"
     }
 
     buildTypes {
@@ -37,3 +37,14 @@ dependencies {
     implementation("androidx.camera:camera-lifecycle:1.3.4")
     implementation("com.google.mediapipe:tasks-vision:0.10.14")
 }
+
+// App logo is stored as base64 text (brand/logo.png.b64) and decoded before building.
+tasks.register("decodeLogo") {
+    doLast {
+        val src = file("../brand/logo.png.b64")
+        val dst = file("src/main/res/drawable-nodpi/logo.png")
+        dst.parentFile.mkdirs()
+        dst.writeBytes(java.util.Base64.getMimeDecoder().decode(src.readText()))
+    }
+}
+tasks.named("preBuild") { dependsOn("decodeLogo") }
